@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Détails du produit : {{ produit.titre }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb part start -->
+<section class="breadcrumb_part single_product_breadcrumb">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb_iner">
+                    <a href="{% url 'home' %}">Accueil</a> / <span>{{ produit.titre }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Breadcrumb part end -->
+
+<!-- Zone de détail du produit -->
+<div class="product_image_area">
+    <div class="container">
+        <div class="row justify-content-center">
+            <!-- Slider d'images du produit -->
+            <div class="col-lg-12">
+                <div class="product_img_slide owl-carousel">
+                    {% if produit.image %}
+                        <div class="single_product_img">
+                            <img src="{{ produit.image.url }}" alt="{{ produit.titre }}" class="img-fluid"
+                                style="width: 100%; max-width: 600px; height: 400px; object-fit: cover; display: block; margin: auto;">
+                        </div>
+                    {% else %}
+                        <div class="single_product_img">
+                            <img src="{% static 'img/placeholder.png' %}" alt="Pas d'image" class="img-fluid"
+                                style="width: 100%; max-width: 600px; height: 400px; object-fit: cover; display: block; margin: auto;">
+                        </div>
+                    {% endif %}
+                    {# Vous pouvez ajouter d'autres images ici si disponibles #}
+                </div>
+            </div>
+            <!-- Informations sur le produit -->
+            <div class="col-lg-8">
+                <div class="single_product_text">
+                    <h3>{{ produit.titre }}</h3>
+                    <p class="text-muted mb-3">
+                        Proposé par : <strong>{{ produit.vendeur.username }}</strong>
+                        {% if user.is_authenticated and user == produit.vendeur %}
+                            <span class="badge badge-info ml-2">Votre annonce</span>
+                        {% endif %}
+                    </p>
+
+                    <p>{{ produit.description }}</p>
+
+                    <ul class="list-unstyled product_meta mt-4">
+                        {% if produit.categorie %}
+                            <li><strong>Catégorie :</strong> {{ produit.categorie.nom }}</li>
+                        {% endif %}
+                        <li><strong>État :</strong> {{ produit.get_etat_display }}</li>
+                        <li><strong>Prix :</strong> {{ produit.prix }} FCFA</li>
+                        <li><strong>Stock disponible :</strong> {{ produit.stock }}</li>
+                    </ul>
+
+                    {% if produit.tags.exists %}
+                        <div class="product_tags my-3">
+                            {% for tag in produit.tags.all %}
+                                <span class="badge badge-light">#{{ tag.nom }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="card_area">
+                        {% if user.is_authenticated %}
+                            {% if user != produit.vendeur and produit.stock > 0 %}
+                                <form action="{% url 'cart_add' produit.id %}" method="post" class="form-inline">
+                                    {% csrf_token %}
+                                    {{ add_to_cart_form.quantity }}
+                                    <button type="submit" class="btn_3 ml-3">Ajouter au panier</button>
+                                </form>
+                            {% elif user == produit.vendeur %}
+                                <p class="text-info">Vous consultez votre propre produit.</p>
+                                <a href="{% url 'modifier_produit' produit.id %}" class="btn_3">Modifier l'annonce</a>
+                            {% else %}
+                                <p class="text-danger">Ce produit n'est plus disponible.</p>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'login' %}?next={{ request.path }}" class="btn_3">Connectez-vous pour acheter</a>
+                        {% endif %}
+
+                        <div class="message_button mt-3">
+                            {% if user.is_authenticated and user != produit.vendeur %}
+                                <a href="{% url 'demarrer_conversation' produit.vendeur.id %}" class="btn_3">Message au vendeur</a>
+                            {% elif not user.is_authenticated %}
+                                <a href="{% url 'login' %}?next={{ request.path }}" class="btn_3">Se connecter pour contacter le vendeur</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if related_products %}
+<section class="related_product section_padding">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h4 class="mb-4">Produits similaires</h4>
+            </div>
+            {% for item in related_products %}
+                <div class="col-md-3 col-sm-6">
+                    <div class="single_product_item text-center">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" alt="{{ item.titre }}" class="img-fluid"
+                                 style="width:100%; max-width:200px; height:200px; object-fit:cover;">
+                        {% else %}
+                            <img src="{% static 'img/product_overlay.png' %}" alt="Sans image" class="img-fluid"
+                                 style="width:100%; max-width:200px; height:200px; object-fit:cover;">
+                        {% endif %}
+                        <h5 class="mt-3"><a href="{% url 'single_product' item.id %}">{{ item.titre }}</a></h5>
+                        <p>{{ item.prix }} FCFA</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

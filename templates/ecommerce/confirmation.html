@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Commande {{ order.reference }}{% endblock %}
+
+{% block content %}
+<section class="breadcrumb_part">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb_iner">
+                    <h2>Confirmation de commande</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="confirmation_part section_padding">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="confirmation_tittle">
+                    <span>Merci ! Votre commande a bien été enregistrée.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="single_confirmation_details">
+                    <h4>Informations</h4>
+                    <ul>
+                        <li><p>Référence</p><span>: {{ order.reference }}</span></li>
+                        <li><p>Date</p><span>: {{ order.created_at|date:"d/m/Y H:i" }}</span></li>
+                        <li><p>Statut</p><span>: {{ order.get_status_display }}</span></li>
+                        <li><p>Total</p><span>: {{ order.total_amount }} FCFA</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="single_confirmation_details">
+                    <h4>Adresse de facturation</h4>
+                    <ul>
+                        <li><p>Nom</p><span>: {{ order.billing_address.nom }}</span></li>
+                        <li><p>Email</p><span>: {{ order.billing_address.email }}</span></li>
+                        <li><p>Téléphone</p><span>: {{ order.billing_address.telephone }}</span></li>
+                        <li><p>Adresse</p><span>: {{ order.billing_address.rue }}, {{ order.billing_address.quartier }}, {{ order.billing_address.commune }}, {{ order.billing_address.ville }}</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="single_confirmation_details">
+                    <h4>Adresse de livraison</h4>
+                    <ul>
+                        <li><p>Nom</p><span>: {{ order.shipping_address.nom }}</span></li>
+                        <li><p>Email</p><span>: {{ order.shipping_address.email }}</span></li>
+                        <li><p>Téléphone</p><span>: {{ order.shipping_address.telephone }}</span></li>
+                        <li><p>Adresse</p><span>: {{ order.shipping_address.rue }}, {{ order.shipping_address.quartier }}, {{ order.shipping_address.commune }}, {{ order.shipping_address.ville }}</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="order_details_iner">
+                    <h3>Détails de la commande</h3>
+                    <table class="table table-borderless">
+                        <thead>
+                            <tr>
+                                <th scope="col">Produit</th>
+                                <th scope="col">Vendeur</th>
+                                <th scope="col">Quantité</th>
+                                <th scope="col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                                <tr>
+                                    <td>{{ item.product_title }}</td>
+                                    <td>{% if item.vendeur %}{{ item.vendeur.username }}{% else %}-{% endif %}</td>
+                                    <td>x{{ item.quantity }}</td>
+                                    <td>{{ item.total }} FCFA</td>
+                                </tr>
+                            {% endfor %}
+                            <tr>
+                                <th colspan="3">Total</th>
+                                <th>{{ order.total_amount }} FCFA</th>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <a href="{% url 'mes_commandes' %}" class="btn_3 mt-3">Voir mes commandes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

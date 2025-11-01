@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}À propos | LeDjassa{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<section class="breadcrumb_part">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="breadcrumb_iner">
+          <h2>À propos de LeDjassa</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bloc présentation -->
+<section class="about_us padding_top">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="about_us_content text-center">
+          <h3 class="mb-4">LeDjassa, votre marché 100% ivoirien</h3>
+          <p>
+            LeDjassa est une plateforme ivoirienne qui met en relation vendeurs certifiés et acheteurs passionnés.
+            Tous nos vendeurs sont <strong>100% certifiés</strong> et approuvés par notre équipe pour garantir
+            la confiance, la qualité et la sécurité des échanges.
+          </p>
+          <p>
+            Notre mission est de créer un espace digital où chacun peut acheter ou vendre facilement
+            des vêtements, téléphones, meubles et bien plus encore, dans un cadre sécurisé et convivial.
+          </p>
+
+          <div class="about_us_video my-4">
+            <img src="{% static 'img/about_us_video.png' %}" alt="Vidéo de présentation" class="img-fluid">
+            <a class="about_video_icon popup-youtube" href="https://www.youtube.com/watch?v=DWHB6nTyKDI"></a>
+          </div>
+
+          <h5 class="mt-5">Fonctionnalités principales :</h5>
+          <ul class="text-left" style="margin-left: 20px;">
+            <li>✅ Vendre ses produits sans commission</li>
+            <li>✅ Acheter facilement via un parcours de commande simplifié</li>
+            <li>✅ Gérer son panier et suivre l'historique de ses commandes</li>
+            <li>✅ Communiquer entre acheteurs et vendeurs grâce à la messagerie intégrée</li>
+          </ul>
+
+          <p class="mt-4 font-italic">"Chez nous, c’est Abidjan qui gagne ! 🇨🇮"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}LeDjassa - Liste des articles d'occasion{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb part start-->
+<section class="breadcrumb_part">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb_iner">
+                    <h2>Liste des articles d'occasion</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Breadcrumb part end-->
+
+<!-- Product list part start-->
+<section class="product_list section_padding">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar de filtres -->
+            <div class="col-md-4">
+                <div class="product_sidebar">
+                    <div class="single_sedebar">
+                        <form action="{% url 'product_list' %}" method="get" class="search_form">
+                            {% if active_category %}
+                                <input type="hidden" name="categorie" value="{{ active_category }}">
+                            {% endif %}
+                            {% if active_tag %}
+                                <input type="hidden" name="tag" value="{{ active_tag }}">
+                            {% endif %}
+                            <input type="text" name="q" value="{{ search_query }}" placeholder="Rechercher un article">
+                            <button type="submit" class="search_btn"><i class="ti-search"></i></button>
+                        </form>
+                    </div>
+                    <div class="single_sedebar">
+                        <h4>Catégories</h4>
+                        <div class="filter_buttons">
+                            <form method="get" class="d-block mb-2">
+                                {% if active_tag %}
+                                    <input type="hidden" name="tag" value="{{ active_tag }}">
+                                {% endif %}
+                                {% if search_query %}
+                                    <input type="hidden" name="q" value="{{ search_query }}">
+                                {% endif %}
+                                <button type="submit" class="btn btn-sm btn-outline-secondary w-100 {% if not active_category %}active{% endif %}">
+                                    Toutes les catégories
+                                </button>
+                            </form>
+                            {% for categorie in categories %}
+                                <form method="get" class="d-block mb-2">
+                                    {% if active_tag %}
+                                        <input type="hidden" name="tag" value="{{ active_tag }}">
+                                    {% endif %}
+                                    {% if search_query %}
+                                        <input type="hidden" name="q" value="{{ search_query }}">
+                                    {% endif %}
+                                    <button type="submit" name="categorie" value="{{ categorie.slug }}" class="btn btn-sm btn-outline-secondary w-100 {% if active_category == categorie.slug %}active{% endif %}">
+                                        {{ categorie.nom }}
+                                    </button>
+                                </form>
+                            {% empty %}
+                                <p>Aucune catégorie disponible</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="single_sedebar">
+                        <h4>Tags</h4>
+                        <div class="filter_buttons">
+                            <form method="get" class="d-inline-block mb-2">
+                                {% if active_category %}
+                                    <input type="hidden" name="categorie" value="{{ active_category }}">
+                                {% endif %}
+                                {% if search_query %}
+                                    <input type="hidden" name="q" value="{{ search_query }}">
+                                {% endif %}
+                                <button type="submit" class="btn btn-sm btn-outline-primary {% if not active_tag %}active{% endif %}">
+                                    Tous les tags
+                                </button>
+                            </form>
+                            {% for tag in tags %}
+                                <form method="get" class="d-inline-block mb-2">
+                                    {% if active_category %}
+                                        <input type="hidden" name="categorie" value="{{ active_category }}">
+                                    {% endif %}
+                                    {% if search_query %}
+                                        <input type="hidden" name="q" value="{{ search_query }}">
+                                    {% endif %}
+                                    <button type="submit" name="tag" value="{{ tag.slug }}" class="btn btn-sm btn-outline-primary {% if active_tag == tag.slug %}active{% endif %}">
+                                        {{ tag.nom }}
+                                    </button>
+                                </form>
+                            {% empty %}
+                                <p>Aucun tag disponible</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone d'affichage des produits -->
+            <div class="col-md-8">
+                <div class="product_list">
+                    <div class="row">
+                        {% if produits %}
+                            {% for produit in produits %}
+                            <div class="col-lg-6 col-sm-6">
+                                <div class="single_product_item text-center">
+                                    {% if produit.image %}
+                                        <img src="{{ produit.image.url }}" alt="{{ produit.titre }}" class="img-fluid"
+                                             style="width:100%; max-width:250px; height:250px; object-fit:cover;">
+                                    {% else %}
+                                        <img src="{% static 'img/product_overlay.png' %}" alt="Sans image" class="img-fluid"
+                                             style="width:100%; max-width:250px; height:250px; object-fit:cover;">
+                                    {% endif %}
+                                    <h3 class="mt-3">
+                                        <a href="{% url 'single_product' produit.id %}">{{ produit.titre }}</a>
+                                    </h3>
+                                    <p class="mb-1">{{ produit.prix }} FCFA</p>
+                                    <p class="text-muted">Stock : {{ produit.stock }}</p>
+                                    {% if produit.tags.exists %}
+                                        <div class="product_tags">
+                                            {% for tag in produit.tags.all %}
+                                                <span class="badge badge-light">#{{ tag.nom }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if produit.stock > 0 %}
+                                        {% if user.is_authenticated %}
+                                            <form action="{% url 'cart_add' produit.id %}" method="post" class="mt-3">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="quantity" value="1">
+                                                <button type="submit" class="btn_3">Ajouter au panier</button>
+                                            </form>
+                                        {% else %}
+                                            <p class="mt-3"><a href="{% url 'login' %}">Connectez-vous pour acheter</a></p>
+                                        {% endif %}
+                                    {% else %}
+                                        <p class="mt-3 text-danger">Indisponible</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-12">
+                                <p>Aucun article d'occasion disponible pour le moment.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if paginated %}
+                    <div class="text-center mt-4">
+                        <nav>
+                            <ul class="pagination justify-content-center">
+                                {% if produits.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?{% if current_query %}{{ current_query }}&{% endif %}page={{ produits.previous_page_number }}">«</a>
+                                    </li>
+                                {% endif %}
+
+                                {% for page_num in produits.paginator.page_range %}
+                                    <li class="page-item {% if produits.number == page_num %}active{% endif %}">
+                                        <a class="page-link" href="?{% if current_query %}{{ current_query }}&{% endif %}page={{ page_num }}">{{ page_num }}</a>
+                                    </li>
+                                {% endfor %}
+
+                                {% if produits.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?{% if current_query %}{{ current_query }}&{% endif %}page={{ produits.next_page_number }}">»</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+
+                    <!-- Bouton Ajouter article -->
+                    {% if user.is_authenticated and user.profilutilisateur.est_vendeur %}
+                        <div class="text-center mt-4">
+                            <a href="{% url 'ajouter_produit' %}" class="btn_3">Ajouter article</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Product list part end-->
+{% endblock %}

@@ -1,0 +1,46 @@
+/* Palette inspirée du branding LeDjassa */
+:root {
+  --admin-bg: #0b132b;
+  --admin-panel: #1c2541;
+  --admin-accent: #3a86ff;
+  --admin-text: #f1f5f9;
+}
+
+body.login, body.dashboard, body.app-index {
+  background: linear-gradient(135deg, var(--admin-bg) 0%, var(--admin-panel) 100%);
+  color: var(--admin-text);
+}
+
+#header {
+  background: var(--admin-panel);
+  color: var(--admin-text);
+  border-bottom: 2px solid var(--admin-accent);
+}
+#header a, #site-name a { color: var(--admin-text) !important; }
+#user-tools a { color: #cfd8e3 !important; }
+
+.module, .app-dashboard, .app-list, .content-main .module, .grp-module {
+  background: #111827;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+
+button, input[type=submit], .button, .submit-row input {
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: #fff;
+  border-radius: 6px;
+}
+button:hover, input[type=submit]:hover, .button:hover, .submit-row input:hover {
+  filter: brightness(1.05);
+}
+
+#content a { color: var(--admin-accent); }
+
+.breadcrumbs { background: transparent; color: #9ca3af; }
+#changelist .results th, #changelist .results td { color: var(--admin-text); }
+
+/* Login page */
+.login #container { background: #111827; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); }
+.login #container h1 { color: var(--admin-text); }

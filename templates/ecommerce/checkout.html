@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Paiement{% endblock %}
+
+{% block content %}
+<section class="breadcrumb_part">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb_iner">
+                    <h2>Validation de la commande</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="checkout_area section_padding">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-7">
+                <h3 class="mb-4">Adresse de livraison</h3>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="form-row">
+                        <div class="form-group col-md-12">
+                            <label for="id_nom">Nom complet</label>
+                            {{ form.nom }}
+                            {{ form.nom.errors }}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="id_email">Email</label>
+                            {{ form.email }}
+                            {{ form.email.errors }}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="id_telephone">Téléphone</label>
+                            {{ form.telephone }}
+                            {{ form.telephone.errors }}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="id_ville">Ville</label>
+                            {{ form.ville }}
+                            {{ form.ville.errors }}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="id_commune">Commune</label>
+                            {{ form.commune }}
+                            {{ form.commune.errors }}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="id_quartier">Quartier</label>
+                            {{ form.quartier }}
+                            {{ form.quartier.errors }}
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="id_rue">Rue</label>
+                            {{ form.rue }}
+                            {{ form.rue.errors }}
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label for="id_complement">Informations complémentaires</label>
+                            {{ form.complement }}
+                            {{ form.complement.errors }}
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.use_same_address_for_billing }}
+                        <label class="form-check-label" for="id_use_same_address_for_billing">Utiliser la même adresse pour la facturation</label>
+                    </div>
+
+                    <button type="submit" class="btn_3">Confirmer la commande</button>
+                </form>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="order_box">
+                    <h3>Résumé de la commande</h3>
+                    <ul class="list">
+                        <li class="d-flex justify-content-between">
+                            <span>Produit</span>
+                            <span>Total</span>
+                        </li>
+                        {% for item in items %}
+                            <li class="d-flex justify-content-between">
+                                <span>{{ item.produit.titre }} (x{{ item.quantity }})</span>
+                                <span>{{ item.total }} FCFA</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <ul class="list list_2">
+                        <li class="d-flex justify-content-between">
+                            <span>Total panier</span>
+                            <span>{{ subtotal }} FCFA</span>
+                        </li>
+                    </ul>
+                    <p class="small text-muted">Le paiement s'effectue hors ligne. Un e-mail de confirmation vous sera envoyé.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

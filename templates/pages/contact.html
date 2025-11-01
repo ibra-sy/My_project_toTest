@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Contact | LeDjassa{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<section class="breadcrumb_part">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb_iner">
+                    <h2>Contact</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section Contact -->
+<section class="contact-section section_padding">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 mb-4">
+        <h2 class="contact-title text-center">Entrer en contact avec nous</h2>
+      </div>
+      <div class="col-lg-8">
+        <form class="form-contact contact_form" method="post" action="#">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <textarea class="form-control w-100" name="message" id="message" rows="6" placeholder="Votre message"></textarea>
+            </div>
+            <div class="col-md-6 mb-3">
+              <input class="form-control" name="name" type="text" placeholder="Nom complet">
+            </div>
+            <div class="col-md-6 mb-3">
+              <input class="form-control" name="email" type="email" placeholder="Adresse email">
+            </div>
+            <div class="col-12 mb-3">
+              <input class="form-control" name="subject" type="text" placeholder="Objet">
+            </div>
+          </div>
+          <div class="form-group mt-4">
+            <a href="#" class="btn_3 button-contactForm">Envoyer le message</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="media contact-info">
+          <span class="contact-info__icon"><i class="ti-home"></i></span>
+          <div class="media-body">
+            <h3>Abidjan, Côte d'Ivoire</h3>
+            <p>Plateau, Cocody, Yopougon, Treichville</p>
+          </div>
+        </div>
+        <div class="media contact-info">
+          <span class="contact-info__icon"><i class="ti-tablet"></i></span>
+          <div class="media-body">
+            <h3>+225 01 02 03 04 05</h3>
+            <p>Lun à Ven, 9h - 18h</p>
+          </div>
+        </div>
+        <div class="media contact-info">
+          <span class="contact-info__icon"><i class="ti-email"></i></span>
+          <div class="media-body">
+            <h3>support@ledjassa.com</h3>
+            <p>Écrivez-nous quand vous voulez</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

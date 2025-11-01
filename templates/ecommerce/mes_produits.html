@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Mes produits{% endblock %}
+
+{% block content %}
+<section class="breadcrumb_part">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb_iner">
+                    <h2>Gestion de mes produits</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section_padding">
+    <div class="container">
+        <div class="d-flex justify-content-end mb-3">
+            <a href="{% url 'ajouter_produit' %}" class="btn_3">Ajouter un produit</a>
+        </div>
+
+        {% if produits %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Catégorie</th>
+                            <th>Prix</th>
+                            <th>Stock</th>
+                            <th>Statut</th>
+                            <th>Publié le</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produit in produits %}
+                            <tr>
+                                <td>
+                                    <div class="media align-items-center">
+                                        {% if produit.image %}
+                                            <img src="{{ produit.image.url }}" alt="{{ produit.titre }}" class="mr-3" style="width:60px; height:60px; object-fit:cover;">
+                                        {% endif %}
+                                        <div class="media-body">
+                                            <h6 class="mt-0 mb-1"><a href="{% url 'single_product' produit.id %}">{{ produit.titre }}</a></h6>
+                                            <small>ID : {{ produit.id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if produit.categorie %}
+                                        {{ produit.categorie.nom }}
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>{{ produit.prix }} FCFA</td>
+                                <td>{{ produit.stock }}</td>
+                                <td>
+                                    {% if produit.statut == 'publie' %}
+                                        <span class="badge badge-success">Publié</span>
+                                    {% elif produit.statut == 'vendu' %}
+                                        <span class="badge badge-dark">Vendu</span>
+                                    {% elif produit.statut == 'brouillon' %}
+                                        <span class="badge badge-secondary">Brouillon</span>
+                                    {% elif produit.statut == 'archive' %}
+                                        <span class="badge badge-light">Archivé</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">{{ produit.get_statut_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{% if produit.published_at %}{{ produit.published_at|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                                <td class="text-right">
+                                    <a href="{% url 'modifier_produit' produit.id %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <form method="post" action="{% url 'supprimer_produit' produit.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer ce produit ?');">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-center">Vous n'avez pas encore publié de produit.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
