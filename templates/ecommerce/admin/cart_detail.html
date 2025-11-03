@@ -1,0 +1,40 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Panier #{{ cart.id }} - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl max-w-2xl mx-auto">
+  <div class="card-body">
+    <h2 class="card-title text-2xl mb-4">Panier #{{ cart.id }}</h2>
+    <div class="space-y-2 mb-4">
+      <p><strong>Utilisateur:</strong> {{ cart.user.username }}</p>
+      <p><strong>Actif:</strong> {% if cart.active %}✅ Oui{% else %}❌ Non{% endif %}</p>
+      <p><strong>Total articles:</strong> {{ cart.total_items }}</p>
+      <p><strong>Total:</strong> <span class="text-lg font-bold">{{ cart.subtotal|floatformat:0 }} FCFA</span></p>
+      <p><strong>Créé le:</strong> {{ cart.created_at|date:"d/m/Y H:i" }}</p>
+    </div>
+    {% if cart.items.exists %}
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr><th>Produit</th><th>Prix unitaire</th><th>Quantité</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          {% for item in cart.items.all %}
+          <tr>
+            <td>{{ item.produit.titre }}</td>
+            <td>{{ item.unit_price|floatformat:0 }} FCFA</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.total|floatformat:0 }} FCFA</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    <div class="card-actions justify-end mt-4">
+      <a href="{% url 'ecommerce:admin_cart_list' %}" class="btn btn-outline">Retour</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

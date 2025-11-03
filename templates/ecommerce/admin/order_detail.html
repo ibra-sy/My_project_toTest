@@ -1,0 +1,50 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Commande: {{ order.reference }} - Admin{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title text-2xl mb-4">Commande {{ order.reference }}</h2>
+      <div class="space-y-2">
+        <p><strong>Client:</strong> {{ order.user.username }} ({{ order.user.email }})</p>
+        <p><strong>Statut:</strong> <span class="badge {% if order.status == 'delivered' %}badge-success{% elif order.status == 'cancelled' %}badge-error{% else %}badge-warning{% endif %}">{{ order.get_status_display }}</span></p>
+        <p><strong>Paiement:</strong> <span class="badge {% if order.payment_status == 'paid' %}badge-success{% elif order.payment_status == 'failed' %}badge-error{% else %}badge-warning{% endif %}">{{ order.get_payment_status_display }}</span></p>
+        <p><strong>Sous-total:</strong> {{ order.subtotal_amount|floatformat:0 }} FCFA</p>
+        <p><strong>Livraison:</strong> {{ order.shipping_amount|floatformat:0 }} FCFA</p>
+        <p><strong>Total:</strong> <span class="text-lg font-bold">{{ order.total_amount|floatformat:0 }} FCFA</span></p>
+        <p><strong>Créée le:</strong> {{ order.created_at|date:"d/m/Y H:i" }}</p>
+      </div>
+      <div class="card-actions justify-end mt-4">
+        <a href="{% url 'ecommerce:admin_order_update' order.id %}" class="btn btn-warning">Modifier</a>
+        <a href="{% url 'ecommerce:admin_order_list' %}" class="btn btn-outline">Retour</a>
+      </div>
+    </div>
+  </div>
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h3 class="card-title mb-4">Articles</h3>
+      <div class="overflow-x-auto">
+        <table class="table table-zebra">
+          <thead><tr><th>Produit</th><th>Prix</th><th>Qty</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>{{ item.product_title }}</td>
+              <td>{{ item.unit_price|floatformat:0 }} FCFA</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.total|floatformat:0 }} FCFA</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-4">
+        <h4 class="font-semibold mb-2">Adresse de livraison</h4>
+        <p>{{ order.shipping_address.nom }}<br>{{ order.shipping_address.ville }}, {{ order.shipping_address.commune }}<br>{{ order.shipping_address.quartier }}, {{ order.shipping_address.rue }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Admin - LeDjassa{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" />
+  <link rel="icon" href="{% static 'img/favicon.png' %}" />
+</head>
+<body class="min-h-screen bg-base-200">
+  <div class="drawer lg:drawer-open">
+    <input id="drawer" type="checkbox" class="drawer-toggle" />
+    <div class="drawer-content flex flex-col">
+      <!-- Navbar -->
+      <div class="navbar bg-base-300 px-4 shadow-lg">
+        <div class="flex-none lg:hidden">
+          <label for="drawer" aria-label="open sidebar" class="btn btn-square btn-ghost">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </label>
+        </div>
+        <div class="flex-1">
+          <a href="{% url 'ecommerce:admin_dashboard' %}" class="btn btn-ghost text-xl font-bold">LeDjassa – Admin</a>
+        </div>
+        <div class="flex-none gap-2">
+          <a href="/" class="btn btn-outline btn-sm">Voir le site</a>
+          <a href="/admin/" class="btn btn-primary btn-sm">Admin Django</a>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      {% if messages %}
+      <div class="px-4 pt-4">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} shadow-lg mb-2">
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Content -->
+      <div class="p-6">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="drawer-side">
+      <label for="drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+      <ul class="menu p-4 w-80 min-h-full bg-base-300 text-base-content">
+        <li class="menu-title">Navigation</li>
+        <li><a href="{% url 'ecommerce:admin_dashboard' %}">Dashboard</a></li>
+        <li><a href="/admin/">Admin Django</a></li>
+        <li class="menu-title">Gestion</li>
+        <li><a href="{% url 'ecommerce:admin_user_list' %}">Utilisateurs</a></li>
+        <li><a href="{% url 'ecommerce:admin_profil_list' %}">Profils</a></li>
+        <li><a href="{% url 'ecommerce:admin_produit_list' %}">Produits</a></li>
+        <li><a href="{% url 'ecommerce:admin_categorie_list' %}">Catégories</a></li>
+        <li><a href="{% url 'ecommerce:admin_tag_list' %}">Tags</a></li>
+        <li><a href="{% url 'ecommerce:admin_order_list' %}">Commandes</a></li>
+        <li><a href="{% url 'ecommerce:admin_vendor_application_list' %}">Applications vendeurs</a></li>
+        <li><a href="{% url 'ecommerce:admin_cart_list' %}">Paniers</a></li>
+        <li class="menu-title">E-commerce</li>
+        <li><a href="{% url 'ecommerce:product_list' %}">Boutique</a></li>
+        <li><a href="{% url 'ecommerce:mes_commandes' %}">Commandes</a></li>
+        <li><a href="{% url 'ecommerce:cart_detail' %}">Panier</a></li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
+

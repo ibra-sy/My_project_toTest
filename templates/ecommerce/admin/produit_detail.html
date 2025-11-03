@@ -1,0 +1,45 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Produit: {{ produit.titre }} - Admin{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title text-2xl mb-4">{{ produit.titre }}</h2>
+      {% if produit.image %}<img src="{{ produit.image.url }}" alt="{{ produit.titre }}" class="w-full h-64 object-cover rounded mb-4" />{% endif %}
+      <div class="space-y-2">
+        <p><strong>ID:</strong> {{ produit.id }}</p>
+        <p><strong>Slug:</strong> <code>{{ produit.slug }}</code></p>
+        <p><strong>Description:</strong> {{ produit.description|linebreaks }}</p>
+        <p><strong>Prix:</strong> {{ produit.prix }} FCFA</p>
+        <p><strong>Stock:</strong> <span class="badge {% if produit.stock <= 3 %}badge-warning{% else %}badge-success{% endif %}">{{ produit.stock }}</span></p>
+        <p><strong>État:</strong> {{ produit.get_etat_display }}</p>
+        <p><strong>Statut:</strong> <span class="badge badge-info">{{ produit.get_statut_display }}</span></p>
+        <p><strong>En ligne:</strong> {% if produit.en_ligne %}✅{% else %}❌{% endif %}</p>
+        <p><strong>Vendeur:</strong> {{ produit.vendeur.username }}</p>
+        <p><strong>Catégorie:</strong> {{ produit.categorie.nom|default:"-" }}</p>
+        <p><strong>Tags:</strong> {% for tag in produit.tags.all %}<span class="badge badge-outline">{{ tag.nom }}</span> {% empty %}-{% endfor %}</p>
+        <p><strong>Créé le:</strong> {{ produit.created_at|date:"d/m/Y H:i" }}</p>
+        {% if produit.published_at %}<p><strong>Publié le:</strong> {{ produit.published_at|date:"d/m/Y H:i" }}</p>{% endif %}
+      </div>
+      <div class="card-actions justify-end mt-4">
+        <a href="{% url 'ecommerce:admin_produit_update' produit.id %}" class="btn btn-warning">Modifier</a>
+        <a href="{% url 'ecommerce:admin_produit_list' %}" class="btn btn-outline">Retour</a>
+      </div>
+    </div>
+  </div>
+  {% if produit.images.exists %}
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h3 class="card-title">Images supplémentaires</h3>
+      <div class="grid grid-cols-2 gap-4">
+        {% for img in produit.images.all %}
+        <img src="{{ img.image.url }}" alt="{{ img.legende }}" class="w-full h-32 object-cover rounded" />
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,26 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Profil: {{ profil.user.username }} - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl max-w-2xl mx-auto">
+  <div class="card-body">
+    <h2 class="card-title text-2xl mb-4">Profil de {{ profil.user.username }}</h2>
+    <div class="space-y-2">
+      <p><strong>ID:</strong> {{ profil.id }}</p>
+      <p><strong>Utilisateur:</strong> {{ profil.user.username }} ({{ profil.user.email }})</p>
+      <p><strong>Rôle:</strong> <span class="badge badge-info">{{ profil.get_role_display }}</span></p>
+      <p><strong>Vendeur vérifié:</strong> {% if profil.is_vendor_verified %}✅ Oui{% else %}❌ Non{% endif %}</p>
+      <p><strong>Téléphone:</strong> {{ profil.telephone|default:"-" }}</p>
+      <p><strong>Ville:</strong> {{ profil.ville|default:"-" }}</p>
+      <p><strong>Adresse:</strong> {{ profil.adresse|default:"-" }}</p>
+      {% if profil.vendor_since %}<p><strong>Vendeur depuis:</strong> {{ profil.vendor_since|date:"d/m/Y" }}</p>{% endif %}
+      <p><strong>Créé le:</strong> {{ profil.created_at|date:"d/m/Y H:i" }}</p>
+    </div>
+    <div class="card-actions justify-end mt-4">
+      <a href="{% url 'ecommerce:admin_profil_update' profil.id %}" class="btn btn-warning">Modifier</a>
+      <a href="{% url 'ecommerce:admin_profil_list' %}" class="btn btn-outline">Retour</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

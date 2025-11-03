@@ -1,0 +1,25 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Application: {{ application.user.username }} - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl max-w-2xl mx-auto">
+  <div class="card-body">
+    <h2 class="card-title text-2xl mb-4">Application #{{ application.id }}</h2>
+    <div class="space-y-2">
+      <p><strong>Utilisateur:</strong> {{ application.user.username }} ({{ application.user.email }})</p>
+      <p><strong>Email de contact:</strong> {{ application.email }}</p>
+      <p><strong>Statut:</strong> <span class="badge {% if application.status == 'approved' %}badge-success{% elif application.status == 'rejected' %}badge-error{% else %}badge-warning{% endif %}">{{ application.get_status_display }}</span></p>
+      <p><strong>Message:</strong> {{ application.message|linebreaks|default:"-" }}</p>
+      {% if application.reviewed_by %}<p><strong>Traité par:</strong> {{ application.reviewed_by.username }}</p>{% endif %}
+      {% if application.reviewed_at %}<p><strong>Traîtée le:</strong> {{ application.reviewed_at|date:"d/m/Y H:i" }}</p>{% endif %}
+      {% if application.notes %}<p><strong>Notes:</strong> {{ application.notes|linebreaks }}</p>{% endif %}
+      <p><strong>Créée le:</strong> {{ application.created_at|date:"d/m/Y H:i" }}</p>
+    </div>
+    <div class="card-actions justify-end mt-4">
+      <a href="{% url 'ecommerce:admin_vendor_application_update' application.id %}" class="btn btn-warning">Traiter</a>
+      <a href="{% url 'ecommerce:admin_vendor_application_list' %}" class="btn btn-outline">Retour</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

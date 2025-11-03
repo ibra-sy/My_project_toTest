@@ -6,6 +6,7 @@ from .models import (
     Categorie,
     OrderAddress,
     Produit,
+    ProfilUtilisateur,
     Tag,
     VendorApplication,
 )
@@ -67,8 +68,8 @@ class ProduitForm(forms.ModelForm):
         if self.user:
             profil = getattr(self.user, "profilutilisateur", None)
             if not profil or not profil.est_vendeur:
-                for field in self.fields.values():
-                    field.disabled = True
+                # Ne pas désactiver les champs, mais vérifier dans clean()
+                pass
 
         if self.instance.pk and self.instance.categorie:
             self.fields["categorie"].initial = self.instance.categorie
@@ -79,7 +80,11 @@ class ProduitForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         if self.user:
-            profil = getattr(self.user, "profilutilisateur", None)
+            # Recharger le profil depuis la base de données pour s'assurer qu'il est à jour
+            try:
+                profil = ProfilUtilisateur.objects.get(user=self.user)
+            except ProfilUtilisateur.DoesNotExist:
+                profil = None
             if not profil or not profil.est_vendeur:
                 raise forms.ValidationError("Seuls les vendeurs vérifiés peuvent gérer des produits.")
         return cleaned_data
@@ -104,6 +109,10 @@ class ProduitForm(forms.ModelForm):
         nouvelle_cat = self.cleaned_data.get("nouvelle_categorie", "").strip()
 
         produit = super().save(commit=False)
+        
+        # Définir le vendeur si l'utilisateur est fourni
+        if self.user and not produit.vendeur_id:
+            produit.vendeur = self.user
 
         if nouvelle_cat:
             categorie = Categorie.objects.filter(nom__iexact=nouvelle_cat).first() or Categorie.objects.create(

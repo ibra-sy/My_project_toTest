@@ -1,0 +1,59 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Paniers - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl">
+  <div class="card-body">
+    <h2 class="card-title text-2xl mb-4">Paniers</h2>
+    <form method="get" class="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <input type="text" name="q" value="{{ search }}" placeholder="Rechercher par utilisateur..." class="input input-bordered" />
+      <select name="active" class="select select-bordered">
+        <option value="">Tous</option>
+        <option value="true" {% if active == 'true' %}selected{% endif %}>Actif</option>
+        <option value="false" {% if active == 'false' %}selected{% endif %}>Inactif</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Filtrer</button>
+    </form>
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr><th>ID</th><th>Utilisateur</th><th>Articles</th><th>Total</th><th>Actif</th><th>Créé le</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for cart in carts %}
+          <tr>
+            <td>{{ cart.id }}</td>
+            <td>{{ cart.user.username }}</td>
+            <td>{{ cart.total_items }}</td>
+            <td>{{ cart.subtotal|floatformat:0 }} FCFA</td>
+            <td>{% if cart.active %}✅{% else %}❌{% endif %}</td>
+            <td>{{ cart.created_at|date:"d/m/Y H:i" }}</td>
+            <td>
+              <div class="flex gap-2">
+                <a href="{% url 'ecommerce:admin_cart_detail' cart.id %}" class="btn btn-xs btn-info">Voir</a>
+                <form method="post" action="{% url 'ecommerce:admin_cart_delete' cart.id %}" class="inline" onsubmit="return confirm('Supprimer ce panier ?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-xs btn-error">Supprimer</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center opacity-60">Aucun panier</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if carts.has_other_pages %}
+    <div class="flex justify-center mt-4">
+      <div class="join">
+        {% if carts.has_previous %}<a href="?page={{ carts.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if active %}&active={{ active }}{% endif %}" class="join-item btn">«</a>{% endif %}
+        <button class="join-item btn btn-active">{{ carts.number }}</button>
+        {% if carts.has_next %}<a href="?page={{ carts.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if active %}&active={{ active }}{% endif %}" class="join-item btn">»</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

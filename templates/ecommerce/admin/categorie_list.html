@@ -1,0 +1,69 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Catégories - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl">
+  <div class="card-body">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="card-title text-2xl">Catégories</h2>
+      <a href="{% url 'ecommerce:admin_categorie_create' %}" class="btn btn-primary">Créer une catégorie</a>
+    </div>
+
+    <form method="get" class="mb-4">
+      <div class="input-group">
+        <input type="text" name="q" value="{{ search }}" placeholder="Rechercher..." class="input input-bordered w-full" />
+        <button type="submit" class="btn btn-square">🔍</button>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Slug</th>
+            <th>Produits</th>
+            <th>Créée le</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for categorie in categories %}
+          <tr>
+            <td>{{ categorie.id }}</td>
+            <td>{{ categorie.nom }}</td>
+            <td><code class="text-xs">{{ categorie.slug }}</code></td>
+            <td>{{ categorie.produits.count }}</td>
+            <td>{{ categorie.created_at|date:"d/m/Y" }}</td>
+            <td>
+              <div class="flex gap-2">
+                <a href="{% url 'ecommerce:admin_categorie_detail' categorie.id %}" class="btn btn-xs btn-info">Voir</a>
+                <a href="{% url 'ecommerce:admin_categorie_update' categorie.id %}" class="btn btn-xs btn-warning">Modifier</a>
+                <form method="post" action="{% url 'ecommerce:admin_categorie_delete' categorie.id %}" class="inline" onsubmit="return confirm('Supprimer cette catégorie ?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-xs btn-error">Supprimer</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center opacity-60">Aucune catégorie</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if categories.has_other_pages %}
+    <div class="flex justify-center mt-4">
+      <div class="join">
+        {% if categories.has_previous %}<a href="?page={{ categories.previous_page_number }}{% if search %}&q={{ search }}{% endif %}" class="join-item btn">«</a>{% endif %}
+        <button class="join-item btn btn-active">{{ categories.number }}</button>
+        {% if categories.has_next %}<a href="?page={{ categories.next_page_number }}{% if search %}&q={{ search }}{% endif %}" class="join-item btn">»</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,59 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Tags - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl">
+  <div class="card-body">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="card-title text-2xl">Tags</h2>
+      <a href="{% url 'ecommerce:admin_tag_create' %}" class="btn btn-primary">Créer un tag</a>
+    </div>
+    <form method="get" class="mb-4">
+      <div class="input-group">
+        <input type="text" name="q" value="{{ search }}" placeholder="Rechercher..." class="input input-bordered w-full" />
+        <button type="submit" class="btn btn-square">🔍</button>
+      </div>
+    </form>
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr><th>ID</th><th>Nom</th><th>Slug</th><th>Produits</th><th>Créé le</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for tag in tags %}
+          <tr>
+            <td>{{ tag.id }}</td>
+            <td>{{ tag.nom }}</td>
+            <td><code class="text-xs">{{ tag.slug }}</code></td>
+            <td>{{ tag.produits.count }}</td>
+            <td>{{ tag.created_at|date:"d/m/Y" }}</td>
+            <td>
+              <div class="flex gap-2">
+                <a href="{% url 'ecommerce:admin_tag_detail' tag.id %}" class="btn btn-xs btn-info">Voir</a>
+                <a href="{% url 'ecommerce:admin_tag_update' tag.id %}" class="btn btn-xs btn-warning">Modifier</a>
+                <form method="post" action="{% url 'ecommerce:admin_tag_delete' tag.id %}" class="inline" onsubmit="return confirm('Supprimer ce tag ?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-xs btn-error">Supprimer</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center opacity-60">Aucun tag</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if tags.has_other_pages %}
+    <div class="flex justify-center mt-4">
+      <div class="join">
+        {% if tags.has_previous %}<a href="?page={{ tags.previous_page_number }}{% if search %}&q={{ search }}{% endif %}" class="join-item btn">«</a>{% endif %}
+        <button class="join-item btn btn-active">{{ tags.number }}</button>
+        {% if tags.has_next %}<a href="?page={{ tags.next_page_number }}{% if search %}&q={{ search }}{% endif %}" class="join-item btn">»</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

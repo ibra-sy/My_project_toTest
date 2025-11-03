@@ -4,3 +4,16 @@ db.sqlite3
 .env
 media/
 venv/
+env/
+*.sqlite3
+*.db
+local_settings.py
+/staticfiles
+.vscode/
+.idea/
+*.log
+
+# Fichiers de tests (ne pas pousser sur git)
+**/tests_*.py
+**/test_*.py
+!**/tests.py

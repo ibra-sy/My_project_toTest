@@ -1,0 +1,60 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Profils - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl">
+  <div class="card-body">
+    <h2 class="card-title text-2xl mb-4">Profils Utilisateurs</h2>
+    <form method="get" class="mb-4 grid grid-cols-1 md:grid-cols-4 gap-4">
+      <input type="text" name="q" value="{{ search }}" placeholder="Rechercher..." class="input input-bordered" />
+      <select name="role" class="select select-bordered">
+        <option value="">Tous les rôles</option>
+        <option value="client" {% if role == 'client' %}selected{% endif %}>Client</option>
+        <option value="vendeur" {% if role == 'vendeur' %}selected{% endif %}>Vendeur</option>
+      </select>
+      <select name="is_verified" class="select select-bordered">
+        <option value="">Tous</option>
+        <option value="true" {% if is_verified == 'true' %}selected{% endif %}>Vérifié</option>
+        <option value="false" {% if is_verified == 'false' %}selected{% endif %}>Non vérifié</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Filtrer</button>
+    </form>
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr><th>ID</th><th>Utilisateur</th><th>Rôle</th><th>Vérifié</th><th>Ville</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for profil in profils %}
+          <tr>
+            <td>{{ profil.id }}</td>
+            <td>{{ profil.user.username }}</td>
+            <td><span class="badge badge-info">{{ profil.get_role_display }}</span></td>
+            <td>{% if profil.is_vendor_verified %}✅{% else %}❌{% endif %}</td>
+            <td>{{ profil.ville|default:"-" }}</td>
+            <td>
+              <div class="flex gap-2">
+                <a href="{% url 'ecommerce:admin_profil_detail' profil.id %}" class="btn btn-xs btn-info">Voir</a>
+                <a href="{% url 'ecommerce:admin_profil_update' profil.id %}" class="btn btn-xs btn-warning">Modifier</a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center opacity-60">Aucun profil</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if profils.has_other_pages %}
+    <div class="flex justify-center mt-4">
+      <div class="join">
+        {% if profils.has_previous %}<a href="?page={{ profils.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if role %}&role={{ role }}{% endif %}{% if is_verified %}&is_verified={{ is_verified }}{% endif %}" class="join-item btn">«</a>{% endif %}
+        <button class="join-item btn btn-active">{{ profils.number }}</button>
+        {% if profils.has_next %}<a href="?page={{ profils.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if role %}&role={{ role }}{% endif %}{% if is_verified %}&is_verified={{ is_verified }}{% endif %}" class="join-item btn">»</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

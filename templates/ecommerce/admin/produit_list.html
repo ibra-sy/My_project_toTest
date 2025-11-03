@@ -1,0 +1,83 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Produits - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl">
+  <div class="card-body">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="card-title text-2xl">Produits</h2>
+      <a href="{% url 'ecommerce:admin_produit_create' %}" class="btn btn-primary">Créer un produit</a>
+    </div>
+
+    <form method="get" class="mb-4 grid grid-cols-1 md:grid-cols-4 gap-4">
+      <input type="text" name="q" value="{{ search }}" placeholder="Rechercher..." class="input input-bordered" />
+      <select name="statut" class="select select-bordered">
+        <option value="">Tous les statuts</option>
+        <option value="brouillon" {% if statut == 'brouillon' %}selected{% endif %}>Brouillon</option>
+        <option value="publie" {% if statut == 'publie' %}selected{% endif %}>Publié</option>
+        <option value="vendu" {% if statut == 'vendu' %}selected{% endif %}>Vendu</option>
+        <option value="archive" {% if statut == 'archive' %}selected{% endif %}>Archivé</option>
+      </select>
+      <select name="en_ligne" class="select select-bordered">
+        <option value="">Tous</option>
+        <option value="true" {% if en_ligne == 'true' %}selected{% endif %}>En ligne</option>
+        <option value="false" {% if en_ligne == 'false' %}selected{% endif %}>Hors ligne</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Filtrer</button>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Titre</th>
+            <th>Vendeur</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Statut</th>
+            <th>En ligne</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for produit in produits %}
+          <tr>
+            <td>{{ produit.id }}</td>
+            <td>{{ produit.titre|truncatewords:5 }}</td>
+            <td>{{ produit.vendeur.username }}</td>
+            <td>{{ produit.prix }} FCFA</td>
+            <td><span class="badge {% if produit.stock <= 3 %}badge-warning{% else %}badge-success{% endif %}">{{ produit.stock }}</span></td>
+            <td><span class="badge badge-info">{{ produit.get_statut_display }}</span></td>
+            <td>{% if produit.en_ligne %}✅{% else %}❌{% endif %}</td>
+            <td>
+              <div class="flex gap-2">
+                <a href="{% url 'ecommerce:admin_produit_detail' produit.id %}" class="btn btn-xs btn-info">Voir</a>
+                <a href="{% url 'ecommerce:admin_produit_update' produit.id %}" class="btn btn-xs btn-warning">Modifier</a>
+                <form method="post" action="{% url 'ecommerce:admin_produit_delete' produit.id %}" class="inline" onsubmit="return confirm('Supprimer ce produit ?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-xs btn-error">Supprimer</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center opacity-60">Aucun produit</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if produits.has_other_pages %}
+    <div class="flex justify-center mt-4">
+      <div class="join">
+        {% if produits.has_previous %}<a href="?page={{ produits.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if statut %}&statut={{ statut }}{% endif %}{% if en_ligne %}&en_ligne={{ en_ligne }}{% endif %}" class="join-item btn">«</a>{% endif %}
+        <button class="join-item btn btn-active">{{ produits.number }}</button>
+        {% if produits.has_next %}<a href="?page={{ produits.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if statut %}&statut={{ statut }}{% endif %}{% if en_ligne %}&en_ligne={{ en_ligne }}{% endif %}" class="join-item btn">»</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

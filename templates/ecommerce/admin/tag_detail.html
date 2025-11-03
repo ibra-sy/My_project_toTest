@@ -1,0 +1,21 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Tag: {{ tag.nom }} - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl max-w-2xl mx-auto">
+  <div class="card-body">
+    <h2 class="card-title text-2xl mb-4">{{ tag.nom }}</h2>
+    <div class="space-y-2">
+      <p><strong>ID:</strong> {{ tag.id }}</p>
+      <p><strong>Slug:</strong> <code>{{ tag.slug }}</code></p>
+      <p><strong>Produits:</strong> {{ tag.produits.count }}</p>
+      <p><strong>Créé le:</strong> {{ tag.created_at|date:"d/m/Y H:i" }}</p>
+    </div>
+    <div class="card-actions justify-end mt-4">
+      <a href="{% url 'ecommerce:admin_tag_update' tag.id %}" class="btn btn-warning">Modifier</a>
+      <a href="{% url 'ecommerce:admin_tag_list' %}" class="btn btn-outline">Retour</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

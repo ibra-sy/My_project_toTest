@@ -1,0 +1,66 @@
+{% extends "ecommerce/admin/base_admin.html" %}
+{% block title %}Commandes - Admin{% endblock %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl">
+  <div class="card-body">
+    <h2 class="card-title text-2xl mb-4">Commandes</h2>
+    <form method="get" class="mb-4 grid grid-cols-1 md:grid-cols-4 gap-4">
+      <input type="text" name="q" value="{{ search }}" placeholder="Rechercher..." class="input input-bordered" />
+      <select name="status" class="select select-bordered">
+        <option value="">Tous les statuts</option>
+        <option value="pending" {% if status == 'pending' %}selected{% endif %}>En attente</option>
+        <option value="confirmed" {% if status == 'confirmed' %}selected{% endif %}>Confirmée</option>
+        <option value="shipped" {% if status == 'shipped' %}selected{% endif %}>Expédiée</option>
+        <option value="delivered" {% if status == 'delivered' %}selected{% endif %}>Livrée</option>
+        <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Annulée</option>
+      </select>
+      <select name="payment_status" class="select select-bordered">
+        <option value="">Tous les paiements</option>
+        <option value="unpaid" {% if payment_status == 'unpaid' %}selected{% endif %}>Non payé</option>
+        <option value="pending" {% if payment_status == 'pending' %}selected{% endif %}>En cours</option>
+        <option value="paid" {% if payment_status == 'paid' %}selected{% endif %}>Payé</option>
+        <option value="failed" {% if payment_status == 'failed' %}selected{% endif %}>Échec</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Filtrer</button>
+    </form>
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr><th>Réf</th><th>Client</th><th>Total</th><th>Statut</th><th>Paiement</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td><a href="{% url 'ecommerce:admin_order_detail' order.id %}" class="link link-primary">{{ order.reference }}</a></td>
+            <td>{{ order.user.username }}</td>
+            <td>{{ order.total_amount|floatformat:0 }} FCFA</td>
+            <td><span class="badge {% if order.status == 'delivered' %}badge-success{% elif order.status == 'cancelled' %}badge-error{% else %}badge-warning{% endif %}">{{ order.get_status_display }}</span></td>
+            <td><span class="badge {% if order.payment_status == 'paid' %}badge-success{% elif order.payment_status == 'failed' %}badge-error{% else %}badge-warning{% endif %}">{{ order.get_payment_status_display }}</span></td>
+            <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+            <td>
+              <div class="flex gap-2">
+                <a href="{% url 'ecommerce:admin_order_detail' order.id %}" class="btn btn-xs btn-info">Voir</a>
+                <a href="{% url 'ecommerce:admin_order_update' order.id %}" class="btn btn-xs btn-warning">Modifier</a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center opacity-60">Aucune commande</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if orders.has_other_pages %}
+    <div class="flex justify-center mt-4">
+      <div class="join">
+        {% if orders.has_previous %}<a href="?page={{ orders.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_status %}&payment_status={{ payment_status }}{% endif %}" class="join-item btn">«</a>{% endif %}
+        <button class="join-item btn btn-active">{{ orders.number }}</button>
+        {% if orders.has_next %}<a href="?page={{ orders.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if payment_status %}&payment_status={{ payment_status }}{% endif %}" class="join-item btn">»</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
