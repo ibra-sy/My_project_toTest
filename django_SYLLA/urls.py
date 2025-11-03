@@ -37,7 +37,7 @@ schema_view = get_schema_view(
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('pages.urls')),      # L'URL racine (/) affiche la page d'accueil via pages.views.index
-    path('ecommerce/', include('ecommerce.urls')),
+    path('ecommerce/', include(('ecommerce.urls', 'ecommerce'), namespace='ecommerce')),
     path('api/', include('api.urls')),  # URL pour l'API
     
     path('api/token/', obtain_auth_token),

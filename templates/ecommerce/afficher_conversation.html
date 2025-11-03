@@ -20,7 +20,7 @@
     <div class="row justify-content-center">
       <div class="col-lg-8 bg-white p-4 rounded shadow-sm">
         <div class="mb-4">
-          <a href="{% url 'messagerie_accueil' %}" class="btn btn-sm btn-outline-secondary">← Retour</a>
+          <a href="{% url 'ecommerce:messagerie_accueil' %}" class="btn btn-sm btn-outline-secondary">← Retour</a>
         </div>
         <div style="max-height: 400px; overflow-y: auto;">
           {% for msg in thread_messages %}

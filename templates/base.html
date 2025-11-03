@@ -50,17 +50,17 @@
                                     <a class="nav-link" href="{% url 'home' %}">Accueil</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" href="{% url 'product_list' %}">Boutique</a>
+                                    <a class="nav-link" href="{% url 'ecommerce:product_list' %}">Boutique</a>
                                 </li>
                                 {% if user.is_authenticated %}
                                     <li class="nav-item">
-                                        <a class="nav-link" href="{% url 'cart_detail' %}">Panier</a>
+                                        <a class="nav-link" href="{% url 'ecommerce:cart_detail' %}">Panier</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a class="nav-link" href="{% url 'mes_commandes' %}">Mes commandes</a>
+                                        <a class="nav-link" href="{% url 'ecommerce:mes_commandes' %}">Mes commandes</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a class="nav-link" href="{% url 'messagerie_accueil' %}">Messages</a>
+                                        <a class="nav-link" href="{% url 'ecommerce:messagerie_accueil' %}">Messages</a>
                                     </li>
                                 {% endif %}
                                 <li class="nav-item">
@@ -81,11 +81,11 @@
                                     
                                     <div class="dropdown-menu" aria-labelledby="userDropdown">
                                         {% if user.profilutilisateur.est_vendeur %}
-                                            <a class="dropdown-item" href="{% url 'mes_produits' %}">Mes produits</a>
+                                            <a class="dropdown-item" href="{% url 'ecommerce:mes_produits' %}">Mes produits</a>
                                         {% else %}
-                                            <a class="dropdown-item" href="{% url 'devenir_vendeur' %}">Devenir vendeur</a>
+                                            <a class="dropdown-item" href="{% url 'ecommerce:devenir_vendeur' %}">Devenir vendeur</a>
                                         {% endif %}
-                                        <a class="dropdown-item" href="{% url 'mes_commandes' %}">Mes commandes</a>
+                                        <a class="dropdown-item" href="{% url 'ecommerce:mes_commandes' %}">Mes commandes</a>
                                         <a class="dropdown-item" href="{% url 'logout' %}">Se déconnecter</a>
                                     </div>
                                 </div>

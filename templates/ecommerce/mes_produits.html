@@ -17,7 +17,7 @@
 <section class="section_padding">
     <div class="container">
         <div class="d-flex justify-content-end mb-3">
-            <a href="{% url 'ajouter_produit' %}" class="btn_3">Ajouter un produit</a>
+            <a href="{% url 'ecommerce:ajouter_produit' %}" class="btn_3">Ajouter un produit</a>
         </div>
 
         {% if produits %}
@@ -43,7 +43,7 @@
                                             <img src="{{ produit.image.url }}" alt="{{ produit.titre }}" class="mr-3" style="width:60px; height:60px; object-fit:cover;">
                                         {% endif %}
                                         <div class="media-body">
-                                            <h6 class="mt-0 mb-1"><a href="{% url 'single_product' produit.id %}">{{ produit.titre }}</a></h6>
+                                            <h6 class="mt-0 mb-1"><a href="{% url 'ecommerce:single_product' produit.id %}">{{ produit.titre }}</a></h6>
                                             <small>ID : {{ produit.id }}</small>
                                         </div>
                                     </div>
@@ -70,8 +70,8 @@
                                 </td>
                                 <td>{% if produit.published_at %}{{ produit.published_at|date:"d/m/Y" }}{% else %}-{% endif %}</td>
                                 <td class="text-right">
-                                    <a href="{% url 'modifier_produit' produit.id %}" class="btn btn-sm btn-outline-primary">Modifier</a>
-                                    <form method="post" action="{% url 'supprimer_produit' produit.id %}" class="d-inline">
+                                    <a href="{% url 'ecommerce:modifier_produit' produit.id %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                    <form method="post" action="{% url 'ecommerce:supprimer_produit' produit.id %}" class="d-inline">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer ce produit ?');">Supprimer</button>
                                     </form>

@@ -25,7 +25,7 @@
             <div class="col-md-4">
                 <div class="product_sidebar">
                     <div class="single_sedebar">
-                        <form action="{% url 'product_list' %}" method="get" class="search_form">
+                        <form action="{% url 'ecommerce:product_list' %}" method="get" class="search_form">
                             {% if active_category %}
                                 <input type="hidden" name="categorie" value="{{ active_category }}">
                             {% endif %}
@@ -117,7 +117,7 @@
                                              style="width:100%; max-width:250px; height:250px; object-fit:cover;">
                                     {% endif %}
                                     <h3 class="mt-3">
-                                        <a href="{% url 'single_product' produit.id %}">{{ produit.titre }}</a>
+                                        <a href="{% url 'ecommerce:single_product' produit.id %}">{{ produit.titre }}</a>
                                     </h3>
                                     <p class="mb-1">{{ produit.prix }} FCFA</p>
                                     <p class="text-muted">Stock : {{ produit.stock }}</p>
@@ -131,7 +131,7 @@
 
                                     {% if produit.stock > 0 %}
                                         {% if user.is_authenticated %}
-                                            <form action="{% url 'cart_add' produit.id %}" method="post" class="mt-3">
+                                            <form action="{% url 'ecommerce:cart_add' produit.id %}" method="post" class="mt-3">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="quantity" value="1">
                                                 <button type="submit" class="btn_3">Ajouter au panier</button>
@@ -182,7 +182,7 @@
                     <!-- Bouton Ajouter article -->
                     {% if user.is_authenticated and user.profilutilisateur.est_vendeur %}
                         <div class="text-center mt-4">
-                            <a href="{% url 'ajouter_produit' %}" class="btn_3">Ajouter article</a>
+                            <a href="{% url 'ecommerce:ajouter_produit' %}" class="btn_3">Ajouter article</a>
                         </div>
                     {% endif %}
                 </div>

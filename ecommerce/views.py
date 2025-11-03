@@ -125,7 +125,7 @@ def _require_vendor(user):
 def mes_produits(request):
     if not _require_vendor(request.user):
         messages.error(request, "Vous devez être un vendeur vérifié pour accéder à cette page.")
-        return redirect("product_list")
+        return redirect("ecommerce:product_list")
 
     produits = (
         Produit.objects.filter(vendeur=request.user)
@@ -140,7 +140,7 @@ def mes_produits(request):
 def ajouter_produit(request):
     if not _require_vendor(request.user):
         messages.error(request, "Seuls les vendeurs vérifiés peuvent ajouter des produits.")
-        return redirect("product_list")
+        return redirect("ecommerce:product_list")
 
     if request.method == "POST":
         form = ProduitForm(request.POST, request.FILES, user=request.user)
@@ -150,7 +150,7 @@ def ajouter_produit(request):
             produit.save()
             form.save_m2m()
             messages.success(request, "Votre article a été ajouté avec succès et est en ligne.")
-            return redirect("mes_produits")
+            return redirect("ecommerce:mes_produits")
     else:
         form = ProduitForm(user=request.user)
 
@@ -162,14 +162,14 @@ def modifier_produit(request, produit_id):
     produit = get_object_or_404(Produit, pk=produit_id, vendeur=request.user)
     if not _require_vendor(request.user):
         messages.error(request, "Accès réservé aux vendeurs vérifiés.")
-        return redirect("product_list")
+        return redirect("ecommerce:product_list")
 
     if request.method == "POST":
         form = ProduitForm(request.POST, request.FILES, instance=produit, user=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, "Produit mis à jour avec succès.")
-            return redirect("mes_produits")
+            return redirect("ecommerce:mes_produits")
     else:
         form = ProduitForm(instance=produit, user=request.user)
 
@@ -182,7 +182,7 @@ def supprimer_produit(request, produit_id):
     produit = get_object_or_404(Produit, pk=produit_id, vendeur=request.user)
     produit.delete()
     messages.success(request, "Produit supprimé avec succès.")
-    return redirect("mes_produits")
+    return redirect("ecommerce:mes_produits")
 
 
 @login_required
@@ -190,7 +190,7 @@ def devenir_vendeur(request):
     profil = getattr(request.user, "profilutilisateur", None)
     if profil and profil.est_vendeur:
         messages.info(request, "Vous êtes déjà vendeur vérifié.")
-        return redirect("mes_produits")
+        return redirect("ecommerce:mes_produits")
 
     application = VendorApplication.objects.filter(user=request.user, status=VendorApplication.STATUS_PENDING).first()
     if application:
@@ -213,7 +213,7 @@ def devenir_vendeur(request):
                 recipient_list=[application.email],
                 fail_silently=True,
             )
-            return redirect("product_list")
+            return redirect("ecommerce:product_list")
     else:
         form = VendorApplicationForm(user=request.user)
 
@@ -263,16 +263,16 @@ def cart_add(request, product_id):
             new_quantity = cart_item.quantity + quantity
             if new_quantity > produit.stock:
                 messages.error(request, "Stock insuffisant pour cette quantité.")
-                return redirect("single_product", product_id=produit.pk)
+                return redirect("ecommerce:single_product", product_id=produit.pk)
             cart_item.quantity = new_quantity
         cart_item.unit_price = produit.prix
         cart_item.save()
 
         messages.success(request, "Produit ajouté au panier.")
-        return redirect("cart_detail")
+        return redirect("ecommerce:cart_detail")
 
     messages.error(request, "Une erreur est survenue lors de l'ajout au panier.")
-    return redirect("single_product", product_id=produit.pk)
+    return redirect("ecommerce:single_product", product_id=produit.pk)
 
 
 @login_required
@@ -282,7 +282,7 @@ def cart_remove(request, item_id):
     item = get_object_or_404(CartItem, pk=item_id, cart=cart)
     item.delete()
     messages.success(request, "Article retiré du panier.")
-    return redirect("cart_detail")
+    return redirect("ecommerce:cart_detail")
 
 
 @login_required
@@ -292,7 +292,7 @@ def checkout(request):
 
     if not items:
         messages.info(request, "Votre panier est vide.")
-        return redirect("product_list")
+        return redirect("ecommerce:product_list")
 
     profil = getattr(request.user, "profilutilisateur", None)
     initial_data = {}
@@ -354,7 +354,7 @@ def checkout(request):
 
                     # Rediriger vers le démarrage du paiement (provider configurable, défaut: mock)
                     provider = getattr(settings, "DEFAULT_PAYMENT_PROVIDER", "mock")
-                    return redirect("payment_start", provider=provider, reference=order.reference)
+                    return redirect("ecommerce:payment_start", provider=provider, reference=order.reference)
             except ValueError as exc:
                 messages.error(request, str(exc))
     else:
@@ -400,8 +400,8 @@ def payment_start(request, provider: str, reference: str):
     if payment.provider == "cinetpay":
         base_url = getattr(settings, "CINETPAY_API_BASE", "https://api-checkout.cinetpay.com").rstrip("/")
         init_url = f"{base_url}/v2/payment"
-        notify_url = request.build_absolute_uri(reverse("payment_webhook", args=["cinetpay"]))
-        return_url = request.build_absolute_uri(reverse("payment_return", args=[order.reference]))
+        notify_url = request.build_absolute_uri(reverse("ecommerce:payment_webhook", args=["cinetpay"]))
+        return_url = request.build_absolute_uri(reverse("ecommerce:payment_return", args=[order.reference]))
 
         payload = {
             "apikey": settings.CINETPAY_API_KEY,
@@ -444,14 +444,14 @@ def payment_return(request, reference: str):
                 messages.info(request, "Paiement en cours de vérification. Vous recevrez une confirmation sous peu.")
             else:
                 messages.success(request, "Paiement confirmé. Merci pour votre achat.")
-            return redirect("order_confirmation", reference=order.reference)
+            return redirect("ecommerce:order_confirmation", reference=order.reference)
         # mock
         payment.status = "succeeded"
         payment.provider_reference = payment.provider_reference or f"demo-{order.reference}"
         payment.save(update_fields=["status", "provider_reference", "updated_at"])
         order.mark_paid(provider_ref=payment.provider_reference)
         messages.success(request, "Paiement confirmé. Merci pour votre achat.")
-    return redirect("order_confirmation", reference=order.reference)
+    return redirect("ecommerce:order_confirmation", reference=order.reference)
 
 
 @csrf_exempt
@@ -519,7 +519,7 @@ def afficher_conversation(request, conversation_id):
     conversation = get_object_or_404(Conversation, id=conversation_id)
     if request.user not in {conversation.participant1, conversation.participant2}:
         messages.error(request, "Vous n'avez pas accès à cette conversation.")
-        return redirect("messagerie_accueil")
+        return redirect("ecommerce:messagerie_accueil")
 
     thread_messages = conversation.messages.select_related("expediteur")
 
@@ -528,7 +528,7 @@ def afficher_conversation(request, conversation_id):
         if contenu:
             Message.objects.create(conversation=conversation, expediteur=request.user, contenu=contenu)
             conversation.save()  # met à jour updated_at
-            return redirect("afficher_conversation", conversation_id=conversation.id)
+            return redirect("ecommerce:afficher_conversation", conversation_id=conversation.id)
 
     return render(
         request,
@@ -542,7 +542,7 @@ def demarrer_conversation(request, user_id):
     autre_user = get_object_or_404(User, id=user_id)
     if autre_user == request.user:
         messages.error(request, "Impossible de démarrer une conversation avec vous-même.")
-        return redirect("messagerie_accueil")
+        return redirect("ecommerce:messagerie_accueil")
 
     if request.user.id < autre_user.id:
         participant1, participant2 = request.user, autre_user
@@ -557,4 +557,4 @@ def demarrer_conversation(request, user_id):
     if created:
         messages.success(request, "Conversation créée avec succès.")
 
-    return redirect("afficher_conversation", conversation_id=conversation.id)
+    return redirect("ecommerce:afficher_conversation", conversation_id=conversation.id)

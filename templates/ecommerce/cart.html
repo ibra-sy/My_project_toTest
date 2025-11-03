@@ -38,7 +38,7 @@
                                             <img src="{{ item.produit.image.url }}" alt="{{ item.produit.titre }}" class="mr-3" style="width:80px; height:80px; object-fit:cover;">
                                         {% endif %}
                                         <div class="media-body">
-                                            <h5 class="mt-0"><a href="{% url 'single_product' item.produit.id %}">{{ item.produit.titre }}</a></h5>
+                                            <h5 class="mt-0"><a href="{% url 'ecommerce:single_product' item.produit.id %}">{{ item.produit.titre }}</a></h5>
                                             <small>Vendu par {{ item.produit.vendeur.username }}</small>
                                         </div>
                                     </div>
@@ -47,7 +47,7 @@
                                 <td class="align-middle">{{ item.quantity }}</td>
                                 <td class="align-middle">{{ item.total }} FCFA</td>
                                 <td class="align-middle text-right">
-                                    <form method="post" action="{% url 'cart_remove' item.id %}">
+                                    <form method="post" action="{% url 'ecommerce:cart_remove' item.id %}">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-link text-danger p-0">Retirer</button>
                                     </form>
@@ -67,13 +67,13 @@
                                 <span>Total panier</span>
                                 <strong>{{ subtotal }} FCFA</strong>
                             </p>
-                            <a href="{% url 'checkout' %}" class="btn_3 w-100">Passer à la commande</a>
+                            <a href="{% url 'ecommerce:checkout' %}" class="btn_3 w-100">Passer à la commande</a>
                         </div>
                     </div>
                 </div>
             </div>
         {% else %}
-            <p>Votre panier est vide. <a href="{% url 'product_list' %}">Continuez vos achats</a>.</p>
+            <p>Votre panier est vide. <a href="{% url 'ecommerce:product_list' %}">Continuez vos achats</a>.</p>
         {% endif %}
     </div>
 </section>

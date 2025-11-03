@@ -28,14 +28,14 @@
                 {% with conv.participant1 as interlocuteur %}
                   <li class="list-group-item d-flex justify-content-between align-items-center">
                     <span><i class="fas fa-user"></i> {{ interlocuteur.username }}</span>
-                    <a href="{% url 'afficher_conversation' conv.id %}" class="btn btn-sm btn-outline-primary">Voir</a>
+                    <a href="{% url 'ecommerce:afficher_conversation' conv.id %}" class="btn btn-sm btn-outline-primary">Voir</a>
                   </li>
                 {% endwith %}
               {% else %}
                 {% with conv.participant2 as interlocuteur %}
                   <li class="list-group-item d-flex justify-content-between align-items-center">
                     <span><i class="fas fa-user"></i> {{ interlocuteur.username }}</span>
-                    <a href="{% url 'afficher_conversation' conv.id %}" class="btn btn-sm btn-outline-primary">Voir</a>
+                    <a href="{% url 'ecommerce:afficher_conversation' conv.id %}" class="btn btn-sm btn-outline-primary">Voir</a>
                   </li>
                 {% endwith %}
               {% endif %}
