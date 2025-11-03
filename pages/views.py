@@ -1,7 +1,6 @@
-from django.shortcuts import render
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth import login
 
 from ecommerce.models import Produit
